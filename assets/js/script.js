@@ -1,4 +1,4 @@
-/* Pô Creativity — Scripts principais (v2) */
+/* Pô Creativity: Scripts principais (v2) */
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Navbar mobile: fecha menu ao clicar em link
   const navbarCollapseEl = document.querySelector(".navbar-collapse");
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     videoModalEl.addEventListener("hidden.bs.modal", () => {
-      videoIframe.src = "";
+      videoIframe.src = "about:blank";
     });
   }
 
@@ -63,8 +63,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const isTouchOnly = () => window.matchMedia("(hover: none)").matches;
 
   cards.forEach((card) => {
-    card.addEventListener("mouseenter", () => activateCard(card));
-    card.addEventListener("focus", () => activateCard(card));
+    card.addEventListener("mouseenter", () => {
+      if (!isTouchOnly()) activateCard(card);
+    });
+    card.addEventListener("focus", () => {
+      if (!isTouchOnly()) activateCard(card);
+    });
 
     card.addEventListener("click", () => {
       if (isTouchOnly() && !card.classList.contains("active")) {
@@ -82,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Swiper Equipe (2 cards centralizados — zero loop warning)
+  // 3. Swiper Equipe (2 cards centralizados, zero loop warning)
   const teamSwiperEl = document.querySelector(".swiper-team");
   if (teamSwiperEl && typeof Swiper !== "undefined") {
     const slideCount = teamSwiperEl.querySelectorAll(".swiper-slide").length;
@@ -96,6 +100,11 @@ document.addEventListener("DOMContentLoaded", () => {
       watchOverflow: true,
       centerInsufficientSlides: true,
       grabCursor: true,
+      a11y: {
+        prevSlideMessage: "Membro anterior da equipe",
+        nextSlideMessage: "Próximo membro da equipe",
+        paginationBulletMessage: "Ir para o slide {{index}}",
+      },
       navigation: {
         nextEl: ".swiper-team .swiper-button-next",
         prevEl: ".swiper-team .swiper-button-prev",
@@ -117,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 4. Facade click-to-play do YouTube (Seção Frase — It2ujx0f4sc)
+  // 4. Facade click-to-play do YouTube (Seção Frase: It2ujx0f4sc)
   document.querySelectorAll(".yt-facade").forEach((facade) => {
     const btn = facade.querySelector(".yt-facade-btn");
     if (!btn) return;
@@ -148,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     box.hidden = false;
   };
 
-  // Conversão Google Ads — dispara SOMENTE após HTTP 2xx em #Formulario
+  // Conversão Google Ads: dispara SOMENTE após HTTP 2xx em #Formulario
   const trackLeadConversion = () => {
     if (typeof window.gtag === "function") {
       window.gtag("event", "conversion", {
@@ -243,6 +252,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
+      const portfolioInput = recruitForm.querySelector('input[name="portfolio"]');
+      let normalizedPortfolio = null;
+      if (portfolioInput) {
+        const rawPortfolio = portfolioInput.value.trim();
+        if (rawPortfolio !== "") {
+          const lower = rawPortfolio.toLowerCase();
+          let candidate = rawPortfolio;
+          if (
+            !lower.startsWith("http://") &&
+            !lower.startsWith("https://") &&
+            !rawPortfolio.includes("://") &&
+            !lower.startsWith("javascript:") &&
+            !lower.startsWith("data:")
+          ) {
+            candidate = `https://${rawPortfolio}`;
+          }
+          try {
+            const parsed = new URL(candidate);
+            if (
+              (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+              !parsed.hostname.includes(".")
+            ) {
+              throw new Error("Invalid portfolio URL");
+            }
+            normalizedPortfolio = parsed.href;
+          } catch {
+            showFormFeedback(
+              recruitForm,
+              "danger",
+              "Informe um link de portfólio válido (ex.: https://behance.net/seu-perfil)."
+            );
+            return;
+          }
+        }
+      }
+
       isSubmitting = true;
       const submitBtn = recruitForm.querySelector('button[type="submit"]');
       const originalHtml = submitBtn ? submitBtn.innerHTML : "";
@@ -253,6 +298,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
         const formData = new FormData(recruitForm);
+        if (normalizedPortfolio !== null) {
+          formData.set("portfolio", normalizedPortfolio);
+        }
         const response = await fetch("https://n8n.accew.com.br/webhook/formrecrutamento", {
           method: "POST",
           body: formData,

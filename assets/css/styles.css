@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Pô Creativity — Nova Identidade ("A Fagulha Criativa")
+   Pô Creativity: Nova Identidade ("A Fagulha Criativa")
    Estância, Sergipe · HTML/CSS/JS + Bootstrap 5
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Fontes (Barlow Display + Inter Variable — apenas subsets latin / latin-ext)
+   1. Fontes (Barlow Display + Inter Variable, apenas subsets latin / latin-ext)
    -------------------------------------------------------------------------- */
 @font-face {
   font-family: "Barlow";
@@ -767,7 +767,7 @@ h1, h2, h3, .po-display {
 }
 
 /* --------------------------------------------------------------------------
-   10. Equipe (2 Cards Centralizados — Swiper 11)
+   10. Equipe (2 Cards Centralizados, Swiper 11)
    -------------------------------------------------------------------------- */
 .po-team-wrapper {
   margin-block: 56px;
@@ -863,6 +863,9 @@ h1, h2, h3, .po-display {
 .swiper-team .swiper-button-next,
 .swiper-team .swiper-button-prev {
   color: var(--po-fagulha);
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 .swiper-team .swiper-button-next::after,
 .swiper-team .swiper-button-prev::after {
@@ -870,7 +873,7 @@ h1, h2, h3, .po-display {
   font-weight: 700;
 }
 .swiper-team .swiper-pagination-bullet {
-  background: #524B63;
+  background: #7A7094;
   opacity: 1;
 }
 .swiper-team .swiper-pagination-bullet-active {
@@ -1208,7 +1211,7 @@ details[open] .accordion__title span::after {
 }
 
 /* --------------------------------------------------------------------------
-   14. Rodapé (Footer — index.html e trabalhe.html)
+   14. Rodapé (Footer: index.html e trabalhe.html)
    -------------------------------------------------------------------------- */
 .po-footer {
   background-color: var(--po-bg-deep);
